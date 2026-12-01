@@ -55,7 +55,7 @@ namespace yomu {
 
         // Parses each entry of a bank, converting nlohmann's exceptions from wrongly typed fields
         inline void loadBank(const nlohmann::json& arr, std::string_view bank,
-                      const std::function<void(const nlohmann::json&)>& loadEntry)
+                             const std::function<void(const nlohmann::json&)>& loadEntry)
         {
             if (!arr.is_array()) {
                 throw DictionaryError{"{} must be an array, got {}", bank, arr.type_name()};
@@ -65,8 +65,7 @@ namespace yomu {
                 for (const auto& obj : arr) {
                     loadEntry(obj);
                 }
-            }
-            catch (const nlohmann::json::exception& e) {
+            } catch (const nlohmann::json::exception& e) {
                 throw DictionaryError{"Invalid {} entry: {}", bank, e.what()};
             }
         }
@@ -160,8 +159,7 @@ namespace yomu {
     {
         try {
             _parseMetadata(obj);
-        }
-        catch (const nlohmann::json::exception& e) {
+        } catch (const nlohmann::json::exception& e) {
             throw DictionaryError{"Invalid index.json: {}", e.what()};
         }
     }
@@ -176,7 +174,7 @@ namespace yomu {
     void Dictionary::loadTermMetaBank(const nlohmann::json& arr)
     {
         loadBank(arr, "Term meta bank",
-                  [&](const nlohmann::json& obj) { _termMeta.push_back(TermMeta::fromJson(obj)); });
+                 [&](const nlohmann::json& obj) { _termMeta.push_back(TermMeta::fromJson(obj)); });
     }
 
     void Dictionary::loadKanjiBank(const nlohmann::json& arr)
@@ -196,7 +194,7 @@ namespace yomu {
     void Dictionary::loadTagBank(const nlohmann::json& arr)
     {
         loadBank(arr, "Tag bank",
-                  [&](const nlohmann::json& obj) { _tags.push_back(Tag::fromJson(obj)); });
+                 [&](const nlohmann::json& obj) { _tags.push_back(Tag::fromJson(obj)); });
     }
 
     std::unique_ptr<Dictionary> Dictionary::fromFile(const std::string& fileName)
@@ -265,11 +263,9 @@ namespace yomu {
                     default:
                         break;
                 }
-            }
-            catch (const nlohmann::json::exception& e) {
+            } catch (const nlohmann::json::exception& e) {
                 throw DictionaryError{"Invalid data in {}: {}", entry.getName(), e.what()};
-            }
-            catch (const DictionaryError& e) {
+            } catch (const DictionaryError& e) {
                 throw DictionaryError{"{}: {}", entry.getName(), e.what()};
             }
         };

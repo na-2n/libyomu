@@ -32,8 +32,8 @@ endif()
 
 add_subdirectory(./vendor)
 
-add_library(libyomu)
-add_library(libyomu::libyomu ALIAS libyomu)
+add_library(yomu)
+add_library(libyomu::libyomu ALIAS yomu)
 
 set(LIBYOMU_SOURCES
     ./src/util.cpp
@@ -61,7 +61,7 @@ set(LIBYOMU_HEADERS
     ./include/libyomu/StructuredContent.hpp
 )
 
-target_sources(libyomu
+target_sources(yomu
     PRIVATE
         ${LIBYOMU_SOURCES}
     PUBLIC
@@ -70,16 +70,16 @@ target_sources(libyomu
         ${LIBYOMU_HEADERS}
 )
 
-target_include_directories(libyomu
+target_include_directories(yomu
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-target_link_libraries(libyomu
+target_link_libraries(yomu
     PUBLIC
         nlohmann_json::nlohmann_json
         libzippp::libzippp
 )
 
-target_compile_features(libyomu PRIVATE cxx_std_20)
+target_compile_features(yomu PRIVATE cxx_std_20)
 
