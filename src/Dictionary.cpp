@@ -5,8 +5,10 @@
 #include "libyomu/Tag.hpp"
 #include "libyomu/Term.hpp"
 #include "libyomu/TermMeta.hpp"
+
 #include "util.hpp"
 
+#include <memory>
 #include <libzippp.h>
 #include <nlohmann/json.hpp>
 
@@ -24,6 +26,9 @@
 
 namespace yomu {
     namespace {
+        using libzippp::ZipArchive;
+        using libzippp::ZipEntry;
+
         // Matches Yomitan's /^<prefix>(\d+)\.json$/
         bool isBankFile(std::string_view name, std::string_view prefix)
         {
@@ -69,7 +74,6 @@ namespace yomu {
                 throw DictionaryError{"Invalid {} entry: {}", bank, e.what()};
             }
         }
-
     } // namespace
 
     void Dictionary::_parseMetadata(const nlohmann::json& obj)
@@ -197,7 +201,22 @@ namespace yomu {
                  [&](const nlohmann::json& obj) { _tags.push_back(Tag::fromJson(obj)); });
     }
 
+    std::unique_ptr<Dictionary> Dictionary::fromData(const std::vector<std::uint8_t>& data)
+    {
+        auto zip = std::unique_ptr<ZipArchive>{ZipArchive::fromBuffer(
+            data.data(), data.size(), false, "", ZipArchive::Encryption::None)};
+
+        return Dictionary::from(zip.get());
+    }
+
     std::unique_ptr<Dictionary> Dictionary::fromFile(const std::string& fileName)
+    {
+        auto zip = ZipArchive{fileName};
+
+        return Dictionary::from(&zip);
+    }
+
+    std::unique_ptr<Dictionary> Dictionary::from(ZipArchive* zip)
     {
         enum class FileType {
             Index,
@@ -209,23 +228,21 @@ namespace yomu {
             Unknown,
         };
 
-        auto zip = libzippp::ZipArchive{fileName};
-        zip.setErrorHandlerCallback(captureZipError);
+        zip->setErrorHandlerCallback(captureZipError);
 
         zipError.clear();
-        zip.open();
-        if (!zip.isOpen()) {
-            throw DictionaryError{"Failed to open dictionary archive {}: {}", fileName, zipError};
+        zip->open();
+        if (!zip->isOpen()) {
+            throw DictionaryError{"Failed to open dictionary archive: {}", zipError};
         }
 
         auto dict = std::make_unique<Dictionary>();
-        auto loadEntry = [&](libzippp::ZipEntry& entry, FileType type) {
+        auto loadEntry = [&](ZipEntry& entry, FileType type) {
             // readAsBinary hands over a buffer allocated with `new char[]`
             auto data = std::unique_ptr<char[]>{
                 reinterpret_cast<char*>(entry.readAsBinary())}; // NOLINT(*-reinterpret-cast)
             if (data == nullptr) {
-                throw DictionaryError{"Failed to read {} from {}: {}", entry.getName(), fileName,
-                                      zipError};
+                throw DictionaryError{"Failed to read {}: {}", entry.getName(), zipError};
             }
 
             LOG_DBG("Loading file: {}", entry.getName());
@@ -270,14 +287,14 @@ namespace yomu {
             }
         };
 
-        auto index = zip.getEntry("index.json");
+        auto index = zip->getEntry("index.json");
         if (index.isNull()) {
-            throw DictionaryError{"Dictionary archive {} has no index.json in its root", fileName};
+            throw DictionaryError{"Dictionary archive has no index.json in its root"};
         }
 
         loadEntry(index, FileType::Index);
 
-        auto entries = zip.getEntries() | std::views::filter([](auto& e) {
+        auto entries = zip->getEntries() | std::views::filter([](auto& e) {
                            return e.isFile() && e.getName() != "index.json";
                        });
         for (auto& entry : entries) {

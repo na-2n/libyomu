@@ -5,14 +5,14 @@
 #include "libyomu/Term.hpp"
 #include "libyomu/TermMeta.hpp"
 
+#include <libzippp.h>
 #include <nlohmann/json.hpp>
 
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
+#include <cstdint>
 
 namespace yomu {
     class Dictionary {
@@ -177,6 +177,8 @@ namespace yomu {
             return _sequenced;
         }
 
+        static std::unique_ptr<Dictionary> fromData(const std::vector<std::uint8_t>& data);
         static std::unique_ptr<Dictionary> fromFile(const std::string& fileName);
+        static std::unique_ptr<Dictionary> from(libzippp::ZipArchive* zip);
     };
 } // namespace yomu

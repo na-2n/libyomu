@@ -27,13 +27,13 @@ endif()
 option(LIBYOMU_BUILD_TESTAPP "Build smoke test application" ${is_root_project})
 
 if(LIBYOMU_BUILD_TESTAPP)
-    add_subdirectory(./app)
+    add_subdirectory(app)
 endif()
 
-add_subdirectory(./vendor)
+add_subdirectory(vendor)
 
 add_library(yomu)
-add_library(libyomu::libyomu ALIAS yomu)
+add_library(libyomu::yomu ALIAS yomu)
 
 set(LIBYOMU_SOURCES
     ./src/util.cpp
