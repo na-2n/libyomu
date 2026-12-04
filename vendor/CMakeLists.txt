@@ -1,5 +1,10 @@
 add_subdirectory(nlohmann_json)
 
+set(ZLIB_INSTALL ON)
+set(ZLIB_BUILD_TESTING OFF)
+set(ZLIB_BUILD_SHARED OFF)
+add_subdirectory(zlib)
+
 set(LIBZIP_DO_INSTALL ON)
 set(BUILD_REGRESS OFF)
 set(BUILD_EXAMPLES OFF)
