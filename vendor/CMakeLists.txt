@@ -1,3 +1,31 @@
-add_subdirectory(./nlohmann_json)
-add_subdirectory(./libzippp)
+add_subdirectory(nlohmann_json)
 
+set(LIBZIP_DO_INSTALL ON)
+set(BUILD_REGRESS OFF)
+set(BUILD_EXAMPLES OFF)
+
+#set(ENABLE_COMMONCRYPTO OFF)
+set(ENABLE_GNUTLS OFF)
+set(ENABLE_MBEDTLS OFF)
+#set(ENABLE_OPENSSL OFF)
+#set(ENABLE_WINDOWS_CRYPTO)
+set(ENABLE_BZIP2 OFF)
+set(ENABLE_LZMA OFF)
+set(ENABLE_ZSTD OFF)
+
+add_subdirectory(libzip)
+
+unset(BUILD_REGRESS)
+unset(BUILD_EXAMPLES)
+
+#unset(ENABLE_CRYPTO)
+unset(ENABLE_GNUTLS)
+unset(ENABLE_MBEDTLS)
+#unset(ENABLE_OPENSSL)
+#unset(ENABLE_WINDOWS_CRYPTO)
+unset(ENABLE_BZIP2)
+unset(ENABLE_LZMA)
+unset(ENABLE_STD)
+
+#set(LIBZIPPP_CMAKE_CONFIG_MODE ON)
+add_subdirectory(libzippp)

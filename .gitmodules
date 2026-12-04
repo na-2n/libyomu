@@ -4,3 +4,6 @@
 [submodule "vendor/libzippp"]
 	path = vendor/libzippp
 	url = https://github.com/ctabin/libzippp
+[submodule "vendor/libzip"]
+	path = vendor/libzip
+	url = https://github.com/nih-at/libzip
