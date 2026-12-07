@@ -7,7 +7,7 @@ AlignConsecutiveAssignments:
   AlignCompound: false
   AlignFunctionDeclarations: false
   AlignFunctionPointers: false
-  EnumAssignments: false
+  #EnumAssignments: false
   PadOperators: false
 AlignConsecutiveBitFields:
   Enabled: false
@@ -16,7 +16,7 @@ AlignConsecutiveBitFields:
   AlignCompound: false
   AlignFunctionDeclarations: false
   AlignFunctionPointers: false
-  EnumAssignments: false
+  #EnumAssignments: false
   PadOperators: false
 AlignConsecutiveDeclarations:
   Enabled: false
@@ -25,7 +25,7 @@ AlignConsecutiveDeclarations:
   AlignCompound: false
   AlignFunctionDeclarations: false
   AlignFunctionPointers: false
-  EnumAssignments: false
+  #EnumAssignments: false
   PadOperators: false
 AlignConsecutiveMacros:
   Enabled: true
@@ -34,11 +34,12 @@ AlignConsecutiveMacros:
   AlignCompound: false
   AlignFunctionDeclarations: true
   AlignFunctionPointers: false
-  EnumAssignments: true
+  #EnumAssignments: true
   PadOperators: true
 AlignEscapedNewlines: Right
+AlignOperands: AlignAfterOperator
 AlignTrailingComments:
-  AlignPPAndNotPP: true
+  #AlignPPAndNotPP: true
   Kind: Never
   OverEmptyLines: 0
 AllowAllArgumentsOnNextLine: true
@@ -46,10 +47,10 @@ AllowAllParametersOfDeclarationOnNextLine: true
 AllowShortBlocksOnASingleLine: Never
 AllowShortCaseLabelsOnASingleLine: false
 AllowShortEnumsOnASingleLine: false
-AllowShortFunctionsOnASingleLine:
-  Empty: true
-  Inline: true
-  Other: false
+AllowShortFunctionsOnASingleLine: true
+  #Empty: true
+  #Inline: true
+  #Other: false
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLambdasOnASingleLine: All
 AllowShortLoopsOnASingleLine: false
@@ -74,7 +75,8 @@ BraceWrapping:
   BeforeWhile: true
   SplitEmptyRecord: false
   SplitEmptyNamespace: false
-BreakBeforeBinaryOperators: None
+BreakBeforeBinaryOperators: NonAssignment
+BreakBinaryOperations: OnePerLine
 BreakBeforeConceptDeclarations: Allowed
 BreakBeforeTernaryOperators: true
 BreakConstructorInitializers: BeforeColon
@@ -85,14 +87,14 @@ BreakStringLiterals: true
 BreakTemplateDeclarations: Yes
 ColumnLimit: 100
 CompactNamespaces: false
-Cpp11BracedListStyle: AlignFirstComment
+#Cpp11BracedListStyle: AlignFirstComment
 DerivePointerAlignment: false
 EmptyLineBeforeAccessModifier: Always
 FixNamespaceComments: true
 IncludeBlocks: Preserve
 IndentCaseLabels: true
 IndentExternBlock: Indent
-IndentRequiresClause: false
+IndentRequiresClause: true
 IndentWidth: 4
 ContinuationIndentWidth: 4
 IndentWrappedFunctionNames: false
@@ -101,10 +103,10 @@ KeepEmptyLines:
   AtStartOfBlock: false
   AtStartOfFile: true
 NamespaceIndentation: All
-PackArguments:
-  BinPack: BinPack
-PackParameters:
-  BinPack: BinPack
+#PackArguments:
+#  BinPack: BinPack
+#PackParameters:
+#  BinPack: BinPack
 PointerAlignment: Left
 SortUsingDeclarations: LexicographicNumeric
 SpaceAfterCStyleCast: false
@@ -119,7 +121,7 @@ SpaceBeforeInheritanceColon: true
 SpaceBeforeParens: ControlStatements
 SpaceBeforeRangeBasedForLoopColon: true
 SpaceBeforeSquareBrackets: false
-SpaceInEmptyBraces: Never
+#SpaceInEmptyBraces: Never
 SpacesInContainerLiterals: false
 SpacesInParens: Never
 SpacesInSquareBrackets: false
