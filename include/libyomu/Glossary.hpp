@@ -21,9 +21,6 @@ namespace yomu {
     };
 
     class GlossaryItem {
-    public:
-        virtual ~GlossaryItem() = default;
-
     protected:
         // Protected so items can only be copied or moved as their concrete type,
         // preventing slicing through a GlossaryItem reference
@@ -32,6 +29,13 @@ namespace yomu {
         GlossaryItem(GlossaryItem&&) = default;
         GlossaryItem& operator=(const GlossaryItem&) = default;
         GlossaryItem& operator=(GlossaryItem&&) = default;
+
+    public:
+        virtual ~GlossaryItem() = default;
+
+        // Copies the item as its concrete type
+        [[nodiscard]]
+        virtual std::unique_ptr<GlossaryItem> clone() const = 0;
     };
 
     class TextGlossary : public GlossaryItem {
@@ -48,6 +52,12 @@ namespace yomu {
         inline const std::string& text() const
         {
             return _text;
+        }
+
+        [[nodiscard]]
+        std::unique_ptr<GlossaryItem> clone() const override
+        {
+            return std::make_unique<TextGlossary>(*this);
         }
 
         friend void from_json(const nlohmann::json& j, TextGlossary& g);
@@ -72,6 +82,12 @@ namespace yomu {
             return _description;
         }
 
+        [[nodiscard]]
+        std::unique_ptr<GlossaryItem> clone() const override
+        {
+            return std::make_unique<ImageGlossary>(*this);
+        }
+
         friend void from_json(const nlohmann::json& j, ImageGlossary& g);
     };
 
@@ -87,6 +103,12 @@ namespace yomu {
         inline const std::vector<ContentNode>& content() const
         {
             return _content;
+        }
+
+        [[nodiscard]]
+        std::unique_ptr<GlossaryItem> clone() const override
+        {
+            return std::make_unique<StructuredGlossary>(*this);
         }
 
         friend void from_json(const nlohmann::json& j, StructuredGlossary& g);
@@ -114,6 +136,12 @@ namespace yomu {
             return _rules;
         }
 
+        [[nodiscard]]
+        std::unique_ptr<GlossaryItem> clone() const override
+        {
+            return std::make_unique<DeinflectionGlossary>(*this);
+        }
+
         friend void from_json(const nlohmann::json& j, DeinflectionGlossary& g);
     };
 
@@ -125,9 +153,26 @@ namespace yomu {
     public:
         Glossary() = default;
 
+        ~Glossary() = default;
+
         Glossary(GlossaryType type, std::unique_ptr<GlossaryItem> item)
             : _type{type}, _item{std::move(item)}
         {}
+
+        Glossary(const Glossary& other)
+            : _type{other._type}, _item{other._item ? other._item->clone() : nullptr}
+        {}
+
+        Glossary& operator=(const Glossary& other)
+        {
+            _type = other._type;
+            _item = other._item ? other._item->clone() : nullptr;
+
+            return *this;
+        }
+
+        Glossary(Glossary&&) = default;
+        Glossary& operator=(Glossary&&) = default;
 
         [[nodiscard]]
         inline GlossaryType type() const noexcept

@@ -23,6 +23,10 @@ namespace yomu {
     public:
         virtual ~TermMetaItem() = default;
 
+        // Copies the item as its concrete type
+        [[nodiscard]]
+        virtual std::unique_ptr<TermMetaItem> clone() const = 0;
+
     protected:
         // Protected so items can only be copied or moved as their concrete type,
         // preventing slicing through a TermMetaItem reference
@@ -52,6 +56,12 @@ namespace yomu {
         inline const Frequency& frequency() const
         {
             return _frequency;
+        }
+
+        [[nodiscard]]
+        std::unique_ptr<TermMetaItem> clone() const override
+        {
+            return std::make_unique<FreqTermMeta>(*this);
         }
 
         friend void from_json(const nlohmann::json& j, FreqTermMeta& m);
@@ -134,6 +144,12 @@ namespace yomu {
             return _pitches;
         }
 
+        [[nodiscard]]
+        std::unique_ptr<TermMetaItem> clone() const override
+        {
+            return std::make_unique<PitchTermMeta>(*this);
+        }
+
         friend void from_json(const nlohmann::json& j, PitchTermMeta& m);
     };
 
@@ -163,6 +179,12 @@ namespace yomu {
             return _transcriptions;
         }
 
+        [[nodiscard]]
+        std::unique_ptr<TermMetaItem> clone() const override
+        {
+            return std::make_unique<IpaTermMeta>(*this);
+        }
+
         friend void from_json(const nlohmann::json& j, IpaTermMeta& m);
     };
 
@@ -174,6 +196,26 @@ namespace yomu {
 
     public:
         TermMeta() = default;
+
+        ~TermMeta() = default;
+
+        TermMeta(const TermMeta& other)
+            : _expression{other._expression},
+              _type{other._type},
+              _item{other._item ? other._item->clone() : nullptr}
+        {}
+
+        TermMeta& operator=(const TermMeta& other)
+        {
+            _expression = other._expression;
+            _type = other._type;
+            _item = other._item ? other._item->clone() : nullptr;
+
+            return *this;
+        }
+
+        TermMeta(TermMeta&&) = default;
+        TermMeta& operator=(TermMeta&&) = default;
 
         static constexpr std::string_view FileMatch = "term_meta_bank_";
 
