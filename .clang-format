@@ -38,9 +38,11 @@ AlignConsecutiveMacros:
   PadOperators: true
 AlignEscapedNewlines: Right
 AlignOperands: AlignAfterOperator
+#DontAlign
+#AlignAfterOperator
 AlignTrailingComments:
   #AlignPPAndNotPP: true
-  Kind: Never
+  Kind: Always
   OverEmptyLines: 0
 AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: true
@@ -127,3 +129,4 @@ SpacesInParens: Never
 SpacesInSquareBrackets: false
 UseTab: Never
 TabWidth: 4
+PenaltyReturnTypeOnItsOwnLine: 9001
