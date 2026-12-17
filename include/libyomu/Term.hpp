@@ -25,7 +25,7 @@ namespace yomu {
         Term() = default;
 
         static constexpr std::string_view FileMatch = "term_bank_";
-        static constexpr std::string_view BankName = "Term bank";
+        static constexpr std::string_view BankName = "term bank";
 
         [[nodiscard]]
         const std::string& expression() const

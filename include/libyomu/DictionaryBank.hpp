@@ -30,10 +30,6 @@ namespace yomu {
             : _name{std::move(name)}, _format{format}, _data{std::move(data)}, _dataSize{dataSize}
         {}
 
-        DictionaryBank(std::string name, std::vector<T> items)
-            : _name{std::move(name)}, _items{std::move(items)}, _loaded{true}
-        {}
-
         ~DictionaryBank() = default;
 
         DictionaryBank(const DictionaryBank& other) = delete;
@@ -50,6 +46,10 @@ namespace yomu {
         DictionaryBank& operator=(const DictionaryBank& other) = delete;
         DictionaryBank& operator=(DictionaryBank&& other) noexcept
         {
+            if (this == &other) {
+                return *this;
+            }
+
             _name = std::move(other._name);
             _format = other._format;
             _data = std::move(other._data);
@@ -72,8 +72,6 @@ namespace yomu {
         [[nodiscard]] bool valid() const { return !_invalidated; }
 
         [[nodiscard]] const std::string& name() const { return _name; }
-
-        [[nodiscard]] const char* data() const { return _data.get(); }
 
         [[nodiscard]] const std::vector<T>& items() const { return _items; }
     };

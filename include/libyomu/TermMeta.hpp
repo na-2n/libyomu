@@ -219,7 +219,7 @@ namespace yomu {
         TermMeta& operator=(TermMeta&&) = default;
 
         static constexpr std::string_view FileMatch = "term_meta_bank_";
-        static constexpr std::string_view BankName = "Term meta bank";
+        static constexpr std::string_view BankName = "term meta bank";
 
         [[nodiscard]]
         const std::string& expression() const

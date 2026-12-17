@@ -50,18 +50,18 @@ namespace yomu {
         if (obj.contains("imageRendering")) {
             auto type = obj.at("imageRendering").get<std::string>();
 
-            img._rendering = type == "auto"          ? Image::RenderingType::Auto
-                             : type == "pixelated"   ? Image::RenderingType::Pixelated
-                             : type == "crisp-edges" ? Image::RenderingType::CrispEdges
-                                                     : Image::RenderingType::Auto;
+            img._rendering = type == "auto"        ? Image::RenderingType::Auto
+                           : type == "pixelated"   ? Image::RenderingType::Pixelated
+                           : type == "crisp-edges" ? Image::RenderingType::CrispEdges
+                                                   : Image::RenderingType::Auto;
         }
 
         if (obj.contains("appearance")) {
             auto type = obj.at("appearance").get<std::string>();
 
-            img._appearance = type == "auto"         ? Image::AppearanceType::Auto
-                              : type == "monochrome" ? Image::AppearanceType::Monochrome
-                                                     : Image::AppearanceType::Auto;
+            img._appearance = type == "auto"       ? Image::AppearanceType::Auto
+                            : type == "monochrome" ? Image::AppearanceType::Monochrome
+                                                   : Image::AppearanceType::Auto;
         }
 
         if (obj.contains("background")) {

@@ -48,8 +48,8 @@ namespace yomu::util {
         } else if (obj.is_number_integer()) {
             return obj.get<std::int64_t>();
         } else if (obj.is_number_float()) {
-            // max isn't representable as a double and rounds up to 2^63, hence the strict comparison.
-            // NaN fails both comparisons and falls through to the out of range error.
+            // max isn't representable as a double and rounds up to 2^63, hence the strict
+            // comparison. NaN fails both comparisons and falls through to the out of range error.
             if (auto value = std::trunc(obj.get<double>());
                 value >= static_cast<double>(min) && value < static_cast<double>(max)) {
                 return static_cast<std::int64_t>(value);

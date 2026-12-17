@@ -24,7 +24,7 @@ namespace yomu {
         Kanji() = default;
 
         static constexpr std::string_view FileMatch = "kanji_bank_";
-        static constexpr std::string_view BankName = "Kanji bank";
+        static constexpr std::string_view BankName = "kanji bank";
 
         [[nodiscard]]
         const std::string& character() const
@@ -75,7 +75,7 @@ namespace yomu {
         KanjiMeta() = default;
 
         static constexpr std::string_view FileMatch = "kanji_meta_bank_";
-        static constexpr std::string_view BankName = "Kanji meta bank";
+        static constexpr std::string_view BankName = "kanji meta bank";
 
         [[nodiscard]]
         const std::string& character() const

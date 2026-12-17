@@ -12,10 +12,7 @@
 
 namespace yomu {
     namespace {
-        bool isDigit(char c)
-        {
-            return c >= '0' && c <= '9';
-        }
+        bool isDigit(char c) { return c >= '0' && c <= '9'; }
 
         // Value of the first number found in the string, or 0 if there is none.
         // Same as Yomitan's /[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/, but independent of the C
@@ -24,8 +21,8 @@ namespace yomu {
         {
             auto start = std::string_view::npos;
             for (size_t i = 0; i < str.size(); ++i) {
-                if (isDigit(str[i]) ||
-                    (str[i] == '.' && i + 1 < str.size() && isDigit(str[i + 1]))) {
+                if (isDigit(str[i])
+                    || (str[i] == '.' && i + 1 < str.size() && isDigit(str[i + 1]))) {
                     start = i;
                     break;
                 }

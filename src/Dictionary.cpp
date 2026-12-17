@@ -14,9 +14,12 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <charconv>
+#include <cstdint>
 #include <format>
 #include <ranges>
 #include <string>
+#include <tuple>
 
 #ifdef _DEBUG
 #include <iostream>
@@ -44,6 +47,25 @@ namespace yomu {
                 && std::ranges::all_of(num, [](char c) { return c >= '0' && c <= '9'; });
         }
 
+        std::uint64_t bankNumber(std::string_view name, std::string_view prefix)
+        {
+            constexpr auto ext = std::string_view{".json"};
+
+            auto num = name.substr(prefix.size(), name.size() - prefix.size() - ext.size());
+            auto value = std::uint64_t{0};
+            std::from_chars(num.data(), num.data() + num.size(), // NOLINT(*-pointer-arithmetic)
+                            value);
+
+            return value;
+        }
+
+        void sortBanks(std::vector<ZipEntry>& entries, std::string_view prefix)
+        {
+            std::ranges::stable_sort(entries, {}, [&](const ZipEntry& entry) {
+                return bankNumber(entry.getName(), prefix);
+            });
+        }
+
         bool isHttpUrl(std::string_view url)
         {
             return url.starts_with("http://") || url.starts_with("https://");
@@ -51,14 +73,42 @@ namespace yomu {
 
         // libzippp reports errors through a plain function pointer and prints them to stderr by
         // default
-        thread_local auto zipError = std::string{};
+        thread_local auto zipError = std::string{}; // NOLINT(*-avoid-non-const-global-variables)
 
-        void captureZipError(const std::string& /*message*/, const std::string& strerror,
-                             int /*zipErrorCode*/, int /*systemErrorCode*/)
+        void captureZipError(const std::string& message, const std::string& strerror,
+                             int zipErrorCode, int systemErrorCode)
         {
+            std::ignore = message;
+            std::ignore = strerror;
+            std::ignore = zipErrorCode;
+            std::ignore = systemErrorCode;
+
             zipError = strerror;
         }
     } // namespace
+
+    template<typename T>
+    DictionaryBank<T> BankView<T>::iterator::operator*() const
+    {
+        const auto& entry = *_it;
+
+        // only report errors from this read
+        zipError.clear();
+
+        auto data = std::unique_ptr<char[]>{
+            reinterpret_cast<char*>(entry.readAsBinary())}; // NOLINT(*-reinterpret-cast)
+        if (data == nullptr) {
+            throw DictionaryError{"Failed to read {}: {}", entry.getName(), zipError};
+        }
+
+        return {entry.getName(), _format, std::move(data), entry.getSize()};
+    }
+
+    template class BankView<Term>;
+    template class BankView<TermMeta>;
+    template class BankView<Kanji>;
+    template class BankView<KanjiMeta>;
+    template class BankView<Tag>;
 
     void Dictionary::_parseMetadata(const nlohmann::json& obj)
     {
@@ -136,57 +186,15 @@ namespace yomu {
             };
         }
 
-        // Legacy tag definitions, stored alongside the tag banks
+        // Legacy tag definitions, kept apart from the tag banks
         if (obj.contains("tagMeta")) {
-            auto tags = std::vector<Tag>{};
             for (auto& [name, tag] : obj.at("tagMeta").items()) {
-                tags.push_back(Tag::fromJson(name, tag));
+                _legacyTags.push_back(Tag::fromJson(name, tag));
             }
-
-            _tagBanks.emplace_back("index.json", std::move(tags));
         }
     }
 
-    void Dictionary::loadMetadata(const nlohmann::json& obj)
-    {
-        try {
-            _parseMetadata(obj);
-        } catch (const nlohmann::json::exception& e) {
-            throw DictionaryError{"Invalid index.json: {}", e.what()};
-        }
-    }
-
-    void Dictionary::loadBanks()
-    {
-        auto loadEach = [](auto& banks) {
-            for (auto& bank : banks) {
-                bank.load();
-            }
-        };
-
-        loadEach(_termBanks);
-        loadEach(_termMetaBanks);
-        loadEach(_kanjiBanks);
-        loadEach(_kanjiMetaBanks);
-        loadEach(_tagBanks);
-    }
-
-    std::unique_ptr<Dictionary> Dictionary::fromData(const std::vector<std::uint8_t>& data)
-    {
-        auto zip = std::unique_ptr<ZipArchive>{ZipArchive::fromBuffer(
-            data.data(), data.size(), false, "", ZipArchive::Encryption::None)};
-
-        return Dictionary::from(zip.get());
-    }
-
-    std::unique_ptr<Dictionary> Dictionary::fromFile(const std::string& fileName)
-    {
-        auto zip = ZipArchive{fileName};
-
-        return Dictionary::from(&zip);
-    }
-
-    std::unique_ptr<Dictionary> Dictionary::from(ZipArchive* zip)
+    void Dictionary::_init()
     {
         enum class FileType {
             Index,
@@ -198,73 +206,34 @@ namespace yomu {
             Unknown,
         };
 
-        zip->setErrorHandlerCallback(captureZipError);
-
+        _zip->setErrorHandlerCallback(captureZipError);
         zipError.clear();
-        zip->open();
-        if (!zip->isOpen()) {
+
+        _zip->open();
+        if (!_zip->isOpen()) {
             throw DictionaryError{"Failed to open dictionary archive: {}", zipError};
         }
 
-        auto dict = std::make_unique<Dictionary>();
-        auto loadEntry = [&](ZipEntry& entry, FileType type) {
-            auto data = std::unique_ptr<char[]>{
-                reinterpret_cast<char*>(entry.readAsBinary())}; // NOLINT(*-reinterpret-cast)
-            if (data == nullptr) {
-                throw DictionaryError{"Failed to read {}: {}", entry.getName(), zipError};
-            }
-
-            LOG_DBG("Loading file: {}", entry.getName());
-
-            switch (type) {
-                case FileType::Index:
-                    try {
-                        dict->loadMetadata(nlohmann::json::parse(
-                            data.get(),
-                            data.get() + entry.getSize())); // NOLINT(*-pointer-arithmetic)
-                    } catch (const nlohmann::json::exception& e) {
-                        throw DictionaryError{"Invalid data in {}: {}", entry.getName(), e.what()};
-                    }
-                    break;
-
-                case FileType::TermBank:
-                    dict->_termBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
-                                                  entry.getSize());
-                    break;
-
-                case FileType::TermMetaBank:
-                    dict->_termMetaBanks.emplace_back(entry.getName(), dict->_format,
-                                                      std::move(data), entry.getSize());
-                    break;
-
-                case FileType::KanjiBank:
-                    dict->_kanjiBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
-                                                   entry.getSize());
-                    break;
-
-                case FileType::KanjiMetaBank:
-                    dict->_kanjiMetaBanks.emplace_back(entry.getName(), dict->_format,
-                                                       std::move(data), entry.getSize());
-                    break;
-
-                case FileType::TagBank:
-                    dict->_tagBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
-                                                 entry.getSize());
-                    break;
-
-                default:
-                    break;
-            }
-        };
-
-        auto index = zip->getEntry("index.json");
+        auto index = _zip->getEntry("index.json");
         if (index.isNull()) {
             throw DictionaryError{"Dictionary archive has no index.json in its root"};
         }
 
-        loadEntry(index, FileType::Index);
+        auto data = std::unique_ptr<char[]>{
+            reinterpret_cast<char*>(index.readAsBinary())}; // NOLINT(*-reinterpret-cast)
+        if (data == nullptr) {
+            throw DictionaryError{"Failed to read {}: {}", index.getName(), zipError};
+        }
 
-        auto entries = zip->getEntries() | std::views::filter([](auto& e) {
+        try {
+            _loadMetadata(nlohmann::json::parse(
+                data.get(),
+                data.get() + index.getSize())); // NOLINT(*-pointer-arithmetic)
+        } catch (const nlohmann::json::exception& e) {
+            throw DictionaryError{"Invalid data in {}: {}", index.getName(), e.what()};
+        }
+
+        auto entries = _zip->getEntries() | std::views::filter([](auto& e) {
                            return e.isFile() && e.getName() != "index.json";
                        });
         for (auto& entry : entries) {
@@ -276,14 +245,50 @@ namespace yomu {
                       : isBankFile(name, KanjiMeta::FileMatch) ? FileType::KanjiMetaBank
                       : isBankFile(name, Tag::FileMatch)       ? FileType::TagBank
                                                                : FileType::Unknown;
+            switch (type) {
+                case FileType::TermBank:
+                    _termEntries.push_back(std::move(entry));
+                    break;
 
-            if (type == FileType::Unknown) {
-                continue;
+                case FileType::TermMetaBank:
+                    _termMetaEntries.push_back(std::move(entry));
+                    break;
+
+                case FileType::KanjiBank:
+                    _kanjiEntries.push_back(std::move(entry));
+                    break;
+
+                case FileType::KanjiMetaBank:
+                    _kanjiMetaEntries.push_back(std::move(entry));
+                    break;
+
+                case FileType::TagBank:
+                    _tagEntries.push_back(std::move(entry));
+                    break;
+
+                default:
+                    continue;
             }
-
-            loadEntry(entry, type);
         }
 
-        return dict;
+        sortBanks(_termEntries, Term::FileMatch);
+        sortBanks(_termMetaEntries, TermMeta::FileMatch);
+        sortBanks(_kanjiEntries, Kanji::FileMatch);
+        sortBanks(_kanjiMetaEntries, KanjiMeta::FileMatch);
+        sortBanks(_tagEntries, Tag::FileMatch);
+    }
+
+    void Dictionary::_loadMetadata(const nlohmann::json& obj)
+    {
+        try {
+            _parseMetadata(obj);
+        } catch (const nlohmann::json::exception& e) {
+            throw DictionaryError{"Invalid index.json: {}", e.what()};
+        }
+    }
+
+    std::unique_ptr<Dictionary> Dictionary::fromFile(const std::string& fileName)
+    {
+        return std::make_unique<Dictionary>(fileName);
     }
 } // namespace yomu

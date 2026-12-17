@@ -32,8 +32,8 @@ namespace yomu {
         } else if (pos.is_string()) {
             auto pattern = pos.get<std::string>();
 
-            if (pattern.empty() ||
-                !std::ranges::all_of(pattern, [](char c) { return c == 'H' || c == 'L'; })) {
+            if (pattern.empty()
+                || !std::ranges::all_of(pattern, [](char c) { return c == 'H' || c == 'L'; })) {
                 throw DictionaryError{"Invalid pitch pattern: {}", pattern};
             }
 
@@ -106,10 +106,10 @@ namespace yomu {
         arr.at(EXPRESSION).get_to(meta._expression);
 
         auto mode = arr.at(MODE).get<std::string>();
-        meta._type = mode == "freq"    ? TermMetaType::Frequency
-                     : mode == "pitch" ? TermMetaType::Pitch
-                     : mode == "ipa"   ? TermMetaType::IPA
-                                       : TermMetaType::Unknown;
+        meta._type = mode == "freq"  ? TermMetaType::Frequency
+                   : mode == "pitch" ? TermMetaType::Pitch
+                   : mode == "ipa"   ? TermMetaType::IPA
+                                     : TermMetaType::Unknown;
 
         auto& data = arr.at(DATA);
         switch (meta._type) {

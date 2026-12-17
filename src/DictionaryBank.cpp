@@ -76,12 +76,12 @@ namespace yomu {
     template<typename T>
     std::size_t DictionaryBank<T>::size() const
     {
-        if (!_loaded) {
-            throw DictionaryError{"{}: Bank has not been loaded", _name};
-        }
-
         if (_invalidated) {
             throw DictionaryError{"{}: Bank is invalidated", _name};
+        }
+
+        if (!_loaded) {
+            throw DictionaryError{"{}: Bank has not been loaded", _name};
         }
 
         return items().size();

@@ -54,6 +54,7 @@ set(LIBYOMU_HEADERS
     ./include/libyomu/Glossary.hpp
     ./include/libyomu/Dictionary.hpp
     ./include/libyomu/DictionaryBank.hpp
+    ./include/libyomu/BankView.hpp
     ./include/libyomu/Error.hpp
     ./include/libyomu/Frequency.hpp
     ./include/libyomu/TermMeta.hpp

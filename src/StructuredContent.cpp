@@ -285,8 +285,9 @@ namespace yomu {
                 }
 
                 auto href = obj.at("href").get<std::string>();
-                if (!href.starts_with("http:") && !href.starts_with("https:") &&
-                    !href.starts_with('?')) {
+                if (!href.starts_with("http:")
+                    && !href.starts_with("https:")
+                    && !href.starts_with('?')) {
                     throw DictionaryError{"Invalid link: {}", href};
                 }
 

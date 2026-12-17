@@ -13,16 +13,16 @@
 #include <iostream>
 #include <memory>
 #include <optional>
-#include <type_traits>
 #include <ranges>
 #include <string>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
 #define TAB "\t"
 #define NL  "\n"
 
-template <typename T>
+template<typename T>
 std::string orNone(const std::optional<T>& value)
 {
     if (!value) {
@@ -72,26 +72,46 @@ std::string_view tagName(yomu::ContentTag tag)
     using enum yomu::ContentTag;
 
     switch (tag) {
-        case Br: return "br";
-        case Ruby: return "ruby";
-        case Rt: return "rt";
-        case Rp: return "rp";
-        case Table: return "table";
-        case Thead: return "thead";
-        case Tbody: return "tbody";
-        case Tfoot: return "tfoot";
-        case Tr: return "tr";
-        case Td: return "td";
-        case Th: return "th";
-        case Span: return "span";
-        case Div: return "div";
-        case Ol: return "ol";
-        case Ul: return "ul";
-        case Li: return "li";
-        case Details: return "details";
-        case Summary: return "summary";
-        case Img: return "img";
-        case A: return "a";
+        case Br:
+            return "br";
+        case Ruby:
+            return "ruby";
+        case Rt:
+            return "rt";
+        case Rp:
+            return "rp";
+        case Table:
+            return "table";
+        case Thead:
+            return "thead";
+        case Tbody:
+            return "tbody";
+        case Tfoot:
+            return "tfoot";
+        case Tr:
+            return "tr";
+        case Td:
+            return "td";
+        case Th:
+            return "th";
+        case Span:
+            return "span";
+        case Div:
+            return "div";
+        case Ol:
+            return "ol";
+        case Ul:
+            return "ul";
+        case Li:
+            return "li";
+        case Details:
+            return "details";
+        case Summary:
+            return "summary";
+        case Img:
+            return "img";
+        case A:
+            return "a";
     }
 
     return "?";
@@ -126,8 +146,13 @@ void printContent(const std::vector<yomu::ContentNode>& nodes, int depth = 0)
             std::cout << " href=" << *href << (el.internalLink() ? " (internal)" : "");
         }
         if (auto& img = el.image()) {
-            std::cout << " path=" << img->path() << " size=" << orNone(img->width()) << "x"
-                      << orNone(img->height());
+            std::cout
+                << " path="
+                << img->path()
+                << " size="
+                << orNone(img->width())
+                << "x"
+                << orNone(img->height());
         }
         for (auto& [key, value] : el.data()) {
             std::cout << " data-" << key << "=" << value;
@@ -184,26 +209,11 @@ void printMetadata(const yomu::Dictionary& dict)
         std::cout << "Update index URL: " << updateInfo->indexUrl << NL;
         std::cout << "Update download URL: " << updateInfo->downloadUrl << NL;
     }
-
-    auto count = [](auto& banks) {
-        auto n = std::size_t{0};
-        for (auto& bank : banks) {
-            n += bank.items().size();
-        }
-        return n;
-    };
-
-    std::cout << "Counts: " << count(dict.termBanks()) << " terms, "
-              << count(dict.termMetaBanks()) << " term meta, " << count(dict.kanjiBanks())
-              << " kanji, " << count(dict.kanjiMetaBanks()) << " kanji meta, "
-              << count(dict.tagBanks()) << " tags" << NL;
 }
 
 void printTerm(const yomu::Term& term)
 {
-    std::cout << TAB "Expression: "
-        << term.expression() << "(" << term.reading() << ")"
-        << NL;
+    std::cout << TAB "Expression: " << term.expression() << "(" << term.reading() << ")" << NL;
     std::cout << TAB "Definition tags: " << join(term.definitionTags()) << NL;
     std::cout << TAB "Rule count: " << term.rules().size() << NL;
 
@@ -231,8 +241,12 @@ void printTerm(const yomu::Term& term)
             printContent(structured->content());
         } else if (auto deinflection = gloss.deinflection()) {
             std::cout << std::string(chars, '-') << NL;
-            std::cout << "Inflection of " << deinflection->uninflected() << ": "
-                      << join(deinflection->rules()) << NL;
+            std::cout
+                << "Inflection of "
+                << deinflection->uninflected()
+                << ": "
+                << join(deinflection->rules())
+                << NL;
         }
         std::cout << std::string(chars, '-') << NL;
     }
@@ -258,8 +272,8 @@ void printTermMeta(const yomu::TermMeta& meta)
         std::cout << TAB "Pitch reading: " << pitch->reading() << NL;
 
         for (auto& p : pitch->pitches()) {
-            auto position = std::visit(
-                [](auto& pos) { return std::format("{}", pos); }, p.position());
+            auto position =
+                std::visit([](auto& pos) { return std::format("{}", pos); }, p.position());
 
             std::cout << TAB TAB "Position: " << position << NL;
             std::cout << TAB TAB "Nasal: " << join(p.nasalPositions()) << NL;
@@ -301,8 +315,107 @@ void printKanjiMeta(const yomu::KanjiMeta& meta)
 
 void printTag(const yomu::Tag& tag)
 {
-    std::cout << TAB << tag.name() << " (" << tag.category() << "): " << tag.notes()
-              << " [order " << tag.order() << ", score " << tag.score() << "]" << NL;
+    std::cout
+        << TAB
+        << tag.name()
+        << " ("
+        << tag.category()
+        << "): "
+        << tag.notes()
+        << " [order "
+        << tag.order()
+        << ", score "
+        << tag.score()
+        << "]"
+        << NL;
+}
+
+// Banks are parsed lazily, so this throws `DictionaryError` for malformed bank files
+void search(const yomu::Dictionary& dict, const std::string& arg)
+{
+    // Counted while searching, so each bank is only parsed once
+    auto termsCount = std::size_t{0};
+    auto termMetaCount = std::size_t{0};
+    auto kanjiCount = std::size_t{0};
+    auto kanjiMetaCount = std::size_t{0};
+    auto tagsCount = dict.legacyTags().size();
+
+    std::cout << "Terms:" << NL;
+    for (auto bank : dict.termBanks()) {
+        bank.load();
+        termsCount += bank.items().size();
+
+        for (auto& term : bank.items()) {
+            if (term.expression() == arg || term.reading() == arg) {
+                printTerm(term);
+            }
+        }
+    }
+
+    std::cout << "Term meta:" << NL;
+    for (auto bank : dict.termMetaBanks()) {
+        bank.load();
+        termMetaCount += bank.items().size();
+
+        for (auto& meta : bank.items()) {
+            if (meta.expression() == arg) {
+                printTermMeta(meta);
+            }
+        }
+    }
+
+    std::cout << "Kanji:" << NL;
+    for (auto bank : dict.kanjiBanks()) {
+        bank.load();
+        kanjiCount += bank.items().size();
+
+        for (auto& kanji : bank.items()) {
+            if (kanji.character() == arg) {
+                printKanji(kanji);
+            }
+        }
+    }
+
+    std::cout << "Kanji meta:" << NL;
+    for (auto bank : dict.kanjiMetaBanks()) {
+        bank.load();
+        kanjiMetaCount += bank.items().size();
+
+        for (auto& meta : bank.items()) {
+            if (meta.character() == arg) {
+                printKanjiMeta(meta);
+            }
+        }
+    }
+
+    std::cout << "Tags:" << NL;
+    for (auto bank : dict.tagBanks()) {
+        bank.load();
+        tagsCount += bank.items().size();
+
+        for (auto& tag : bank.items()) {
+            printTag(tag);
+        }
+    }
+
+    for (auto& tag : dict.legacyTags()) {
+        printTag(tag);
+    }
+
+    std::cout
+        << NL
+        << "Counts: "
+        << termsCount
+        << " terms, "
+        << termMetaCount
+        << " term meta, "
+        << kanjiCount
+        << " kanji, "
+        << kanjiMetaCount
+        << " kanji meta, "
+        << tagsCount
+        << " tags"
+        << NL;
 }
 
 int main(int argc, char* argv[])
@@ -313,7 +426,6 @@ int main(int argc, char* argv[])
     auto dict = std::unique_ptr<yomu::Dictionary>{};
     try {
         dict = yomu::Dictionary::fromFile(path);
-        dict->loadBanks();
     } catch (const yomu::DictionaryError& e) {
         std::cerr << "Failed to load dictionary: " << e.what() << NL;
         return 1;
@@ -325,47 +437,15 @@ int main(int argc, char* argv[])
     printMetadata(*dict);
     std::cout << NL;
 
-    std::cout << "Terms:" << NL;
-    for (auto& bank : dict->termBanks()) {
-        for (auto& term : bank.items()) {
-            if (term.expression() == arg || term.reading() == arg) {
-                printTerm(term);
-            }
-        }
-    }
-
-    std::cout << "Term meta:" << NL;
-    for (auto& bank : dict->termMetaBanks()) {
-        for (auto& meta : bank.items()) {
-            if (meta.expression() == arg) {
-                printTermMeta(meta);
-            }
-        }
-    }
-
-    std::cout << "Kanji:" << NL;
-    for (auto& bank : dict->kanjiBanks()) {
-        for (auto& kanji : bank.items()) {
-            if (kanji.character() == arg) {
-                printKanji(kanji);
-            }
-        }
-    }
-
-    std::cout << "Kanji meta:" << NL;
-    for (auto& bank : dict->kanjiMetaBanks()) {
-        for (auto& meta : bank.items()) {
-            if (meta.character() == arg) {
-                printKanjiMeta(meta);
-            }
-        }
-    }
-
-    std::cout << "Tags:" << NL;
-    for (auto& bank : dict->tagBanks()) {
-        for (auto& tag : bank.items()) {
-            printTag(tag);
-        }
+    // Banks are only parsed now, so their errors surface here rather than in fromFile()
+    try {
+        search(*dict, arg);
+    } catch (const yomu::DictionaryError& e) {
+        std::cerr << "Failed to read dictionary: " << e.what() << NL;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "Unexpected error while reading dictionary: " << e.what() << NL;
+        return 1;
     }
 
     return 0;

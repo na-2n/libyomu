@@ -1,9 +1,10 @@
 #pragma once
 
-#include "libyomu/DictionaryBank.hpp"
+#include "libyomu/BankView.hpp"
+#include "libyomu/Error.hpp"
 
 #include <libzippp.h>
-#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -13,19 +14,23 @@
 
 namespace yomu {
     class Dictionary {
+    private:
+        using ZipArchive = libzippp::ZipArchive;
+        using ZipEntry = libzippp::ZipEntry;
+
     public:
         enum class FrequencyMode {
             OccurrenceBased, // higher value is more common
             RankBased,       // lower value is more common
         };
 
+    private:
         // Combines the `isUpdatable`, `indexUrl` and `downloadUrl` fields
         struct UpdateInfo {
             std::string indexUrl;
             std::string downloadUrl;
         };
 
-    private:
         struct Metadata {
             std::string title = "";
             std::string revision = "";
@@ -40,48 +45,63 @@ namespace yomu {
             std::optional<UpdateInfo> updateInfo;
         };
 
+    private:
+        std::unique_ptr<ZipArchive> _zip = nullptr;
+
         Metadata _meta;
         std::int64_t _format = 0;
         bool _sequenced = false;
 
-        std::vector<TermBank> _termBanks;
-        std::vector<TermMetaBank> _termMetaBanks;
-        std::vector<KanjiBank> _kanjiBanks;
-        std::vector<KanjiMetaBank> _kanjiMetaBanks;
-        std::vector<TagBank> _tagBanks;
+        std::vector<ZipEntry> _termEntries;
+        std::vector<ZipEntry> _termMetaEntries;
+        std::vector<ZipEntry> _kanjiEntries;
+        std::vector<ZipEntry> _kanjiMetaEntries;
+        std::vector<ZipEntry> _tagEntries;
+
+        std::vector<Tag> _legacyTags;
 
         void _parseMetadata(const nlohmann::json& obj);
 
+        void _loadMetadata(const nlohmann::json& obj);
+
+        void _init();
+
     public:
-        void loadMetadata(const nlohmann::json& obj);
+        Dictionary() = default;
 
-        [[nodiscard]] std::vector<TermBank>& termBanks() { return _termBanks; }
-
-        [[nodiscard]] const std::vector<TermBank>& termBanks() const { return _termBanks; }
-
-        [[nodiscard]] std::vector<TermMetaBank>& termMetaBanks() { return _termMetaBanks; }
-
-        [[nodiscard]] const std::vector<TermMetaBank>& termMetaBanks() const
+        explicit Dictionary(std::unique_ptr<ZipArchive> zip)
+            : _zip{std::move(zip)}
         {
-            return _termMetaBanks;
+            if (_zip == nullptr) {
+                throw DictionaryError{"Dictionary archive is null"};
+            }
+
+            _init();
         }
 
-        [[nodiscard]] std::vector<KanjiBank>& kanjiBanks() { return _kanjiBanks; }
-
-        [[nodiscard]] const std::vector<KanjiBank>& kanjiBanks() const { return _kanjiBanks; }
-
-        [[nodiscard]] std::vector<KanjiMetaBank>& kanjiMetaBanks() { return _kanjiMetaBanks; }
-
-        [[nodiscard]] const std::vector<KanjiMetaBank>& kanjiMetaBanks() const
+        explicit Dictionary(const std::string& fileName)
+            : _zip{std::make_unique<ZipArchive>(fileName)}
         {
-            return _kanjiMetaBanks;
+            _init();
         }
 
-        [[nodiscard]] std::vector<TagBank>& tagBanks() { return _tagBanks; }
+        [[nodiscard]] BankView<Term> termBanks() const { return {_termEntries, _format}; }
 
-        [[nodiscard]] const std::vector<TagBank>& tagBanks() const { return _tagBanks; }
+        [[nodiscard]] BankView<TermMeta> termMetaBanks() const
+        {
+            return {_termMetaEntries, _format};
+        }
 
-        void loadBanks();
+        [[nodiscard]] BankView<Kanji> kanjiBanks() const { return {_kanjiEntries, _format}; }
+
+        [[nodiscard]] BankView<KanjiMeta> kanjiMetaBanks() const
+        {
+            return {_kanjiMetaEntries, _format};
+        }
+
+        [[nodiscard]] BankView<Tag> tagBanks() const { return {_tagEntries, _format}; }
+
+        [[nodiscard]] const std::vector<Tag>& legacyTags() const { return _legacyTags; }
 
         [[nodiscard]] const std::string& title() const { return _meta.title; }
 
@@ -131,8 +151,6 @@ namespace yomu {
 
         [[nodiscard]] bool sequenced() const { return _sequenced; }
 
-        static std::unique_ptr<Dictionary> fromData(const std::vector<std::uint8_t>& data);
         static std::unique_ptr<Dictionary> fromFile(const std::string& fileName);
-        static std::unique_ptr<Dictionary> from(libzippp::ZipArchive* zip);
     };
 } // namespace yomu
