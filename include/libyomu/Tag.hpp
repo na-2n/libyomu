@@ -2,6 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -10,9 +11,9 @@ namespace yomu {
     private:
         std::string _name;
         std::string _category;
-        int _order = 0;
+        std::int64_t _order = 0;
         std::string _notes;
-        int _score = 0;
+        std::int64_t _score = 0;
 
     public:
         Tag() = default;
@@ -32,7 +33,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline int order() const
+        inline std::int64_t order() const
         {
             return _order;
         }
@@ -44,7 +45,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline int score() const
+        inline std::int64_t score() const
         {
             return _score;
         }

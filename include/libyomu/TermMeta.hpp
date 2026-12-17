@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -72,9 +73,9 @@ namespace yomu {
         class Pitch {
         private:
             // Downstep mora position, or a per-mora "HL" pattern
-            std::variant<int, std::string> _position = 0;
-            std::vector<int> _nasal;
-            std::vector<int> _devoice;
+            std::variant<std::int64_t, std::string> _position = 0;
+            std::vector<std::int64_t> _nasal;
+            std::vector<std::int64_t> _devoice;
             std::vector<std::string> _tags;
 
             friend void from_json(const nlohmann::json& j, Pitch& p);
@@ -83,15 +84,15 @@ namespace yomu {
             Pitch() = default;
 
             [[nodiscard]]
-            inline const std::variant<int, std::string>& position() const
+            inline const std::variant<std::int64_t, std::string>& position() const
             {
                 return _position;
             }
 
             [[nodiscard]]
-            inline std::optional<int> downstep() const
+            inline std::optional<std::int64_t> downstep() const
             {
-                if (const auto* pos = std::get_if<int>(&_position)) {
+                if (const auto* pos = std::get_if<std::int64_t>(&_position)) {
                     return *pos;
                 }
                 return std::nullopt;
@@ -107,13 +108,13 @@ namespace yomu {
             }
 
             [[nodiscard]]
-            inline const std::vector<int>& nasalPositions() const
+            inline const std::vector<std::int64_t>& nasalPositions() const
             {
                 return _nasal;
             }
 
             [[nodiscard]]
-            inline const std::vector<int>& devoicePositions() const
+            inline const std::vector<std::int64_t>& devoicePositions() const
             {
                 return _devoice;
             }

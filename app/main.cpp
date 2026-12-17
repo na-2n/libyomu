@@ -8,6 +8,7 @@
 #include <libyomu/Term.hpp>
 #include <libyomu/TermMeta.hpp>
 
+#include <cstdint>
 #include <format>
 #include <iostream>
 #include <memory>
@@ -46,7 +47,7 @@ std::string join(const std::vector<std::string>& parts)
     return str.empty() ? "(none)" : str;
 }
 
-std::string join(const std::vector<int>& parts)
+std::string join(const std::vector<std::int64_t>& parts)
 {
     auto strs = std::vector<std::string>{};
 

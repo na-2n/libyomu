@@ -44,7 +44,7 @@ namespace yomu {
         };
 
         Metadata _meta;
-        int _format = 0;
+        std::int64_t _format = 0;
         bool _sequenced = false;
 
         std::vector<Term> _terms;
@@ -166,7 +166,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline int format() const
+        inline std::int64_t format() const
         {
             return _format;
         }

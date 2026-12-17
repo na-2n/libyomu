@@ -28,7 +28,7 @@ namespace yomu {
         }
 
         if (auto& pos = obj.at("position"); pos.is_number_integer()) {
-            p._position = util::toInt(pos);
+            p._position = util::toInt64(pos);
         } else if (pos.is_string()) {
             auto pattern = pos.get<std::string>();
 
@@ -43,11 +43,11 @@ namespace yomu {
         }
 
         if (obj.contains("nasal")) {
-            p._nasal = util::toIntVector(obj.at("nasal"));
+            p._nasal = util::toInt64Vector(obj.at("nasal"));
         }
 
         if (obj.contains("devoice")) {
-            p._devoice = util::toIntVector(obj.at("devoice"));
+            p._devoice = util::toInt64Vector(obj.at("devoice"));
         }
 
         if (obj.contains("tags")) {

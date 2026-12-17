@@ -9,7 +9,7 @@
 #include <string>
 
 namespace yomu {
-    Term Term::fromJson(const nlohmann::json& obj, int format)
+    Term Term::fromJson(const nlohmann::json& obj, std::int64_t format)
     {
         enum FieldIndices { // NOLINT(*-use-enum-class)
             EXPRESSION = 0,
@@ -42,7 +42,7 @@ namespace yomu {
         }
 
         term._rules = util::strsplit(obj.at(RULES).get<std::string>(), " ");
-        term._score = util::toInt(obj.at(SCORE));
+        term._score = util::toInt64(obj.at(SCORE));
 
         switch (format) {
             case 1: {
@@ -56,7 +56,7 @@ namespace yomu {
                 for (const auto& gloss : obj.at(GLOSSARY)) {
                     term._glossary.push_back(gloss.get<Glossary>());
                 }
-                if (auto seq = util::toInt(obj.at(SEQUENCE)); seq >= 0) {
+                if (auto seq = util::toInt64(obj.at(SEQUENCE)); seq >= 0) {
                     term._sequenceNum = seq;
                 }
                 term._termTags = util::strsplit(obj.at(TERM_TAGS).get<std::string>(), " ");

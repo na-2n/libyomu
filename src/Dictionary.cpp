@@ -91,9 +91,9 @@ namespace yomu {
         }
 
         if (obj.contains("format") && obj.at("format").is_number()) {
-            _format = util::toInt(obj.at("format"));
+            _format = util::toInt64(obj.at("format"));
         } else if (obj.contains("version")) {
-            _format = util::toInt(obj.at("version"));
+            _format = util::toInt64(obj.at("version"));
         } else {
             throw DictionaryError{"index.json is missing the required 'format' or 'version' field"};
         }

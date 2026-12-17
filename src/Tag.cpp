@@ -27,9 +27,9 @@ namespace yomu {
 
         arr.at(NAME).get_to(tag._name);
         arr.at(CATEGORY).get_to(tag._category);
-        tag._order = util::toInt(arr.at(ORDER));
+        tag._order = util::toInt64(arr.at(ORDER));
         arr.at(NOTES).get_to(tag._notes);
-        tag._score = util::toInt(arr.at(SCORE));
+        tag._score = util::toInt64(arr.at(SCORE));
 
         return tag;
     }
@@ -44,9 +44,9 @@ namespace yomu {
 
         tag._name = name;
         tag._category = obj.value("category", "");
-        tag._order = obj.contains("order") ? util::toInt(obj.at("order")) : 0;
+        tag._order = obj.contains("order") ? util::toInt64(obj.at("order")) : 0;
         tag._notes = obj.value("notes", "");
-        tag._score = obj.contains("score") ? util::toInt(obj.at("score")) : 0;
+        tag._score = obj.contains("score") ? util::toInt64(obj.at("score")) : 0;
 
         return tag;
     }

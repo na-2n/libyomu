@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -180,8 +181,8 @@ namespace yomu {
         std::optional<ContentStyle> _style;
         std::optional<std::string> _title;
         bool _open = false;
-        int _colSpan = 1;
-        int _rowSpan = 1;
+        std::int64_t _colSpan = 1;
+        std::int64_t _rowSpan = 1;
         std::optional<std::string> _href;
         std::optional<ContentImage> _image;
 
@@ -236,13 +237,13 @@ namespace yomu {
 
         // Only used by `td` and `th`
         [[nodiscard]]
-        inline int colSpan() const
+        inline std::int64_t colSpan() const
         {
             return _colSpan;
         }
 
         [[nodiscard]]
-        inline int rowSpan() const
+        inline std::int64_t rowSpan() const
         {
             return _rowSpan;
         }

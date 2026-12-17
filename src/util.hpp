@@ -2,6 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -10,10 +11,10 @@ namespace yomu::util {
 
     std::vector<std::string> strsplit(std::string_view str, std::string_view delim);
 
-    // Range checked number to int conversion, fractions are truncated.
+    // Range checked number to int64 conversion, fractions are truncated.
     // nlohmann's own conversion is undefined behaviour for out of range floats.
-    int toInt(const nlohmann::json& obj);
+    std::int64_t toInt64(const nlohmann::json& obj);
 
     // Combines the single integer and integer array forms
-    std::vector<int> toIntVector(const nlohmann::json& obj);
+    std::vector<std::int64_t> toInt64Vector(const nlohmann::json& obj);
 } // namespace yomu::util

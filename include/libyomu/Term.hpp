@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -15,9 +16,9 @@ namespace yomu {
         std::string _reading;
         std::vector<std::string> _defTags;
         std::vector<std::string> _rules;
-        int _score = 0;
+        std::int64_t _score = 0;
         std::vector<Glossary> _glossary;
-        int _sequenceNum = -1;
+        std::int64_t _sequenceNum = -1;
         std::vector<std::string> _termTags;
 
     public:
@@ -50,7 +51,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline int score() const
+        inline std::int64_t score() const
         {
             return _score;
         }
@@ -62,7 +63,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline int sequenceNum() const
+        inline std::int64_t sequenceNum() const
         {
             return _sequenceNum;
         }
@@ -73,6 +74,6 @@ namespace yomu {
             return _termTags;
         }
 
-        static Term fromJson(const nlohmann::json& obj, int format);
+        static Term fromJson(const nlohmann::json& obj, std::int64_t format);
     };
 } // namespace yomu

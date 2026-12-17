@@ -9,7 +9,7 @@
 #include <string>
 
 namespace yomu {
-    Kanji Kanji::fromJson(const nlohmann::json& arr, int format)
+    Kanji Kanji::fromJson(const nlohmann::json& arr, std::int64_t format)
     {
         enum FieldIndices { // NOLINT(*-use-enum-class)
             CHARACTER = 0,

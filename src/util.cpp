@@ -36,22 +36,23 @@ namespace yomu::util {
         return parts;
     }
 
-    int toInt(const nlohmann::json& obj)
+    std::int64_t toInt64(const nlohmann::json& obj)
     {
-        constexpr auto min = std::numeric_limits<int>::min();
-        constexpr auto max = std::numeric_limits<int>::max();
+        constexpr auto min = std::numeric_limits<std::int64_t>::min();
+        constexpr auto max = std::numeric_limits<std::int64_t>::max();
 
         if (obj.is_number_unsigned()) {
             if (auto value = obj.get<std::uint64_t>(); value <= static_cast<std::uint64_t>(max)) {
-                return static_cast<int>(value);
+                return static_cast<std::int64_t>(value);
             }
         } else if (obj.is_number_integer()) {
-            if (auto value = obj.get<std::int64_t>(); value >= min && value <= max) {
-                return static_cast<int>(value);
-            }
+            return obj.get<std::int64_t>();
         } else if (obj.is_number_float()) {
-            if (auto value = std::trunc(obj.get<double>()); value >= min && value <= max) {
-                return static_cast<int>(value);
+            // max isn't representable as a double and rounds up to 2^63, hence the strict comparison.
+            // NaN fails both comparisons and falls through to the out of range error.
+            if (auto value = std::trunc(obj.get<double>());
+                value >= static_cast<double>(min) && value < static_cast<double>(max)) {
+                return static_cast<std::int64_t>(value);
             }
         } else {
             throw DictionaryError{"Expected a number, got {}", obj.type_name()};
@@ -60,21 +61,21 @@ namespace yomu::util {
         throw DictionaryError{"Number out of range: {}", obj.dump()};
     }
 
-    std::vector<int> toIntVector(const nlohmann::json& obj)
+    std::vector<std::int64_t> toInt64Vector(const nlohmann::json& obj)
     {
         if (obj.is_number()) {
-            return {toInt(obj)};
+            return {toInt64(obj)};
         }
 
         if (!obj.is_array()) {
             throw DictionaryError{"Expected integer or integer array: {}", obj.dump()};
         }
 
-        auto values = std::vector<int>{};
+        auto values = std::vector<std::int64_t>{};
         values.reserve(obj.size());
 
         for (const auto& value : obj) {
-            values.push_back(toInt(value));
+            values.push_back(toInt64(value));
         }
 
         return values;

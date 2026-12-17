@@ -270,8 +270,8 @@ namespace yomu {
         switch (e._tag) {
             case ContentTag::Td:
             case ContentTag::Th:
-                e._colSpan = obj.contains("colSpan") ? util::toInt(obj.at("colSpan")) : 1;
-                e._rowSpan = obj.contains("rowSpan") ? util::toInt(obj.at("rowSpan")) : 1;
+                e._colSpan = obj.contains("colSpan") ? util::toInt64(obj.at("colSpan")) : 1;
+                e._rowSpan = obj.contains("rowSpan") ? util::toInt64(obj.at("rowSpan")) : 1;
                 break;
 
             case ContentTag::Img:

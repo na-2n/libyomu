@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <string_view>
@@ -61,7 +62,7 @@ namespace yomu {
             return _stats;
         }
 
-        static Kanji fromJson(const nlohmann::json& arr, int format);
+        static Kanji fromJson(const nlohmann::json& arr, std::int64_t format);
     };
 
     class KanjiMeta {
