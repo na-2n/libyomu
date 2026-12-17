@@ -65,6 +65,8 @@ namespace yomu {
 
         void invalidate();
 
+        [[nodiscard]] std::size_t size() const;
+
         [[nodiscard]] bool loaded() const { return _loaded; }
 
         [[nodiscard]] bool valid() const { return !_invalidated; }

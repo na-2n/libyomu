@@ -73,6 +73,20 @@ namespace yomu {
         _invalidated = true;
     }
 
+    template<typename T>
+    std::size_t DictionaryBank<T>::size() const
+    {
+        if (!_loaded) {
+            throw DictionaryError{"{}: Bank has not been loaded", _name};
+        }
+
+        if (_invalidated) {
+            throw DictionaryError{"{}: Bank is invalidated", _name};
+        }
+
+        return items().size();
+    }
+
     template class DictionaryBank<Term>;
     template class DictionaryBank<TermMeta>;
     template class DictionaryBank<Kanji>;
