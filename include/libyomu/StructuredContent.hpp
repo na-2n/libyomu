@@ -121,25 +121,25 @@ namespace yomu {
         {}
 
         [[nodiscard]]
-        inline const std::optional<ContentStyle::VerticalAlign>& verticalAlign() const
+        const std::optional<ContentStyle::VerticalAlign>& verticalAlign() const
         {
             return _verticalAlign;
         }
 
         [[nodiscard]]
-        inline const std::optional<std::string>& border() const
+        const std::optional<std::string>& border() const
         {
             return _border;
         }
 
         [[nodiscard]]
-        inline const std::optional<std::string>& borderRadius() const
+        const std::optional<std::string>& borderRadius() const
         {
             return _borderRadius;
         }
 
         [[nodiscard]]
-        inline const std::optional<SizeUnits>& sizeUnits() const
+        const std::optional<SizeUnits>& sizeUnits() const
         {
             return _sizeUnits;
         }
@@ -190,81 +190,81 @@ namespace yomu {
         ContentElement() = default;
 
         [[nodiscard]]
-        inline ContentTag tag() const
+        ContentTag tag() const
         {
             return _tag;
         }
 
         // Child nodes, nested arrays are flattened
         [[nodiscard]]
-        inline const std::vector<ContentNode>& content() const
+        const std::vector<ContentNode>& content() const
         {
             return _content;
         }
 
         // Rendered as `data-*` attributes
         [[nodiscard]]
-        inline const std::map<std::string, std::string>& data() const
+        const std::map<std::string, std::string>& data() const
         {
             return _data;
         }
 
         [[nodiscard]]
-        inline const std::optional<std::string>& lang() const
+        const std::optional<std::string>& lang() const
         {
             return _lang;
         }
 
         [[nodiscard]]
-        inline const std::optional<ContentStyle>& style() const
+        const std::optional<ContentStyle>& style() const
         {
             return _style;
         }
 
         // Hover text
         [[nodiscard]]
-        inline const std::optional<std::string>& title() const
+        const std::optional<std::string>& title() const
         {
             return _title;
         }
 
         // Only used by `details`
         [[nodiscard]]
-        inline bool open() const
+        bool open() const
         {
             return _open;
         }
 
         // Only used by `td` and `th`
         [[nodiscard]]
-        inline std::int64_t colSpan() const
+        std::int64_t colSpan() const
         {
             return _colSpan;
         }
 
         [[nodiscard]]
-        inline std::int64_t rowSpan() const
+        std::int64_t rowSpan() const
         {
             return _rowSpan;
         }
 
         // Only set for `a`
         [[nodiscard]]
-        inline const std::optional<std::string>& href() const
+        const std::optional<std::string>& href() const
         {
             return _href;
         }
 
         // Links starting with '?' are searches within the dictionary
         [[nodiscard]]
-        inline bool internalLink() const
+        bool internalLink() const
         {
             return _href && _href->starts_with('?');
         }
 
         // Only set for `img`
         [[nodiscard]]
-        inline const std::optional<ContentImage>& image() const
+        const std::optional<ContentImage>& image() const
         {
             return _image;
         }
@@ -285,13 +285,13 @@ namespace yomu {
         explicit ContentNode(ContentElement element);
 
         [[nodiscard]]
-        inline const std::string* text() const noexcept
+        const std::string* text() const noexcept
         {
             return std::get_if<std::string>(&_value);
         }
 
         [[nodiscard]]
-        inline const ContentElement* element() const noexcept
+        const ContentElement* element() const noexcept
         {
             return std::get_if<ContentElement>(&_value);
         }

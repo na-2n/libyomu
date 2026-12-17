@@ -185,9 +185,18 @@ void printMetadata(const yomu::Dictionary& dict)
         std::cout << "Update download URL: " << updateInfo->downloadUrl << NL;
     }
 
-    std::cout << "Counts: " << dict.terms().size() << " terms, " << dict.termMeta().size()
-              << " term meta, " << dict.kanji().size() << " kanji, " << dict.kanjiMeta().size()
-              << " kanji meta, " << dict.tags().size() << " tags" << NL;
+    auto count = [](auto& banks) {
+        auto n = std::size_t{0};
+        for (auto& bank : banks) {
+            n += bank.items().size();
+        }
+        return n;
+    };
+
+    std::cout << "Counts: " << count(dict.termBanks()) << " terms, "
+              << count(dict.termMetaBanks()) << " term meta, " << count(dict.kanjiBanks())
+              << " kanji, " << count(dict.kanjiMetaBanks()) << " kanji meta, "
+              << count(dict.tagBanks()) << " tags" << NL;
 }
 
 void printTerm(const yomu::Term& term)
@@ -304,6 +313,7 @@ int main(int argc, char* argv[])
     auto dict = std::unique_ptr<yomu::Dictionary>{};
     try {
         dict = yomu::Dictionary::fromFile(path);
+        dict->loadBanks();
     } catch (const yomu::DictionaryError& e) {
         std::cerr << "Failed to load dictionary: " << e.what() << NL;
         return 1;
@@ -316,32 +326,46 @@ int main(int argc, char* argv[])
     std::cout << NL;
 
     std::cout << "Terms:" << NL;
-    for (auto& term :
-         dict->terms() | std::views::filter([&](auto& t) { return t.expression() == arg || t.reading() == arg; })) {
-        printTerm(term);
+    for (auto& bank : dict->termBanks()) {
+        for (auto& term : bank.items()) {
+            if (term.expression() == arg || term.reading() == arg) {
+                printTerm(term);
+            }
+        }
     }
 
     std::cout << "Term meta:" << NL;
-    for (auto& meta :
-         dict->termMeta() | std::views::filter([&](auto& m) { return m.expression() == arg; })) {
-        printTermMeta(meta);
+    for (auto& bank : dict->termMetaBanks()) {
+        for (auto& meta : bank.items()) {
+            if (meta.expression() == arg) {
+                printTermMeta(meta);
+            }
+        }
     }
 
     std::cout << "Kanji:" << NL;
-    for (auto& kanji :
-         dict->kanji() | std::views::filter([&](auto& k) { return k.character() == arg; })) {
-        printKanji(kanji);
+    for (auto& bank : dict->kanjiBanks()) {
+        for (auto& kanji : bank.items()) {
+            if (kanji.character() == arg) {
+                printKanji(kanji);
+            }
+        }
     }
 
     std::cout << "Kanji meta:" << NL;
-    for (auto& meta :
-         dict->kanjiMeta() | std::views::filter([&](auto& m) { return m.character() == arg; })) {
-        printKanjiMeta(meta);
+    for (auto& bank : dict->kanjiMetaBanks()) {
+        for (auto& meta : bank.items()) {
+            if (meta.character() == arg) {
+                printKanjiMeta(meta);
+            }
+        }
     }
 
     std::cout << "Tags:" << NL;
-    for (auto& tag : dict->tags()) {
-        printTag(tag);
+    for (auto& bank : dict->tagBanks()) {
+        for (auto& tag : bank.items()) {
+            printTag(tag);
+        }
     }
 
     return 0;

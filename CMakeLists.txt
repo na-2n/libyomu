@@ -39,6 +39,7 @@ set(LIBYOMU_SOURCES
     ./src/util.cpp
     ./src/Term.cpp
     ./src/Dictionary.cpp
+    ./src/DictionaryBank.cpp
     ./src/Glossary.cpp
     ./src/Frequency.cpp
     ./src/TermMeta.cpp
@@ -52,6 +53,7 @@ set(LIBYOMU_HEADERS
     ./include/libyomu/Term.hpp
     ./include/libyomu/Glossary.hpp
     ./include/libyomu/Dictionary.hpp
+    ./include/libyomu/DictionaryBank.hpp
     ./include/libyomu/Error.hpp
     ./include/libyomu/Frequency.hpp
     ./include/libyomu/TermMeta.hpp

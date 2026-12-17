@@ -8,8 +8,9 @@
 
 #include "util.hpp"
 
-#include <memory>
+#include <cstddef>
 #include <libzippp.h>
+#include <memory>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
@@ -39,11 +40,11 @@ namespace yomu {
             }
 
             auto num = name.substr(prefix.size(), name.size() - prefix.size() - ext.size());
-            return !num.empty() &&
-                   std::ranges::all_of(num, [](char c) { return c >= '0' && c <= '9'; });
+            return !num.empty()
+                && std::ranges::all_of(num, [](char c) { return c >= '0' && c <= '9'; });
         }
 
-        inline bool isHttpUrl(std::string_view url)
+        bool isHttpUrl(std::string_view url)
         {
             return url.starts_with("http://") || url.starts_with("https://");
         }
@@ -56,23 +57,6 @@ namespace yomu {
                              int /*zipErrorCode*/, int /*systemErrorCode*/)
         {
             zipError = strerror;
-        }
-
-        // Parses each entry of a bank, converting nlohmann's exceptions from wrongly typed fields
-        inline void loadBank(const nlohmann::json& arr, std::string_view bank,
-                             const std::function<void(const nlohmann::json&)>& loadEntry)
-        {
-            if (!arr.is_array()) {
-                throw DictionaryError{"{} must be an array, got {}", bank, arr.type_name()};
-            }
-
-            try {
-                for (const auto& obj : arr) {
-                    loadEntry(obj);
-                }
-            } catch (const nlohmann::json::exception& e) {
-                throw DictionaryError{"Invalid {} entry: {}", bank, e.what()};
-            }
         }
     } // namespace
 
@@ -140,8 +124,9 @@ namespace yomu {
             auto indexUrl = obj.value("indexUrl", "");
             auto downloadUrl = obj.value("downloadUrl", "");
 
-            if (!obj.at("isUpdatable").get<bool>() || !isHttpUrl(indexUrl) ||
-                !isHttpUrl(downloadUrl)) {
+            if (!obj.at("isUpdatable").get<bool>()
+                || !isHttpUrl(indexUrl)
+                || !isHttpUrl(downloadUrl)) {
                 throw DictionaryError{"Invalid index data for updatable dictionary"};
             }
 
@@ -153,9 +138,12 @@ namespace yomu {
 
         // Legacy tag definitions, stored alongside the tag banks
         if (obj.contains("tagMeta")) {
+            auto tags = std::vector<Tag>{};
             for (auto& [name, tag] : obj.at("tagMeta").items()) {
-                _tags.push_back(Tag::fromJson(name, tag));
+                tags.push_back(Tag::fromJson(name, tag));
             }
+
+            _tagBanks.emplace_back("index.json", std::move(tags));
         }
     }
 
@@ -168,37 +156,19 @@ namespace yomu {
         }
     }
 
-    void Dictionary::loadTermBank(const nlohmann::json& arr)
+    void Dictionary::loadBanks()
     {
-        loadBank(arr, "Term bank", [&](const nlohmann::json& obj) {
-            _terms.push_back(Term::fromJson(obj, _format));
-        });
-    }
+        auto loadEach = [](auto& banks) {
+            for (auto& bank : banks) {
+                bank.load();
+            }
+        };
 
-    void Dictionary::loadTermMetaBank(const nlohmann::json& arr)
-    {
-        loadBank(arr, "Term meta bank",
-                 [&](const nlohmann::json& obj) { _termMeta.push_back(TermMeta::fromJson(obj)); });
-    }
-
-    void Dictionary::loadKanjiBank(const nlohmann::json& arr)
-    {
-        loadBank(arr, "Kanji bank", [&](const nlohmann::json& obj) {
-            _kanji.push_back(Kanji::fromJson(obj, _format));
-        });
-    }
-
-    void Dictionary::loadKanjiMetaBank(const nlohmann::json& arr)
-    {
-        loadBank(arr, "Kanji meta bank", [&](const nlohmann::json& obj) {
-            _kanjiMeta.push_back(KanjiMeta::fromJson(obj));
-        });
-    }
-
-    void Dictionary::loadTagBank(const nlohmann::json& arr)
-    {
-        loadBank(arr, "Tag bank",
-                 [&](const nlohmann::json& obj) { _tags.push_back(Tag::fromJson(obj)); });
+        loadEach(_termBanks);
+        loadEach(_termMetaBanks);
+        loadEach(_kanjiBanks);
+        loadEach(_kanjiMetaBanks);
+        loadEach(_tagBanks);
     }
 
     std::unique_ptr<Dictionary> Dictionary::fromData(const std::vector<std::uint8_t>& data)
@@ -238,7 +208,6 @@ namespace yomu {
 
         auto dict = std::make_unique<Dictionary>();
         auto loadEntry = [&](ZipEntry& entry, FileType type) {
-            // readAsBinary hands over a buffer allocated with `new char[]`
             auto data = std::unique_ptr<char[]>{
                 reinterpret_cast<char*>(entry.readAsBinary())}; // NOLINT(*-reinterpret-cast)
             if (data == nullptr) {
@@ -247,43 +216,42 @@ namespace yomu {
 
             LOG_DBG("Loading file: {}", entry.getName());
 
-            // Malformed JSON and wrongly typed fields surface as nlohmann exceptions
-            try {
-                auto obj = nlohmann::json::parse(
-                    data.get(), data.get() + entry.getSize()); // NOLINT(*-pointer-arithmetic)
+            auto vec = std::vector<char>{
+                data.get(), data.get() + entry.getSize()}; // NOLINT(*-pointer-arithmetic)
 
-                switch (type) {
-                    case FileType::Index:
-                        dict->loadMetadata(obj);
-                        break;
+            switch (type) {
+                case FileType::Index:
+                    try {
+                        dict->loadMetadata(nlohmann::json::parse(vec));
+                    } catch (const nlohmann::json::exception& e) {
+                        throw DictionaryError{"Invalid data in {}: {}", entry.getName(), e.what()};
+                    }
+                    break;
 
-                    case FileType::TermBank:
-                        dict->loadTermBank(obj);
-                        break;
+                case FileType::TermBank:
+                    dict->_termBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    break;
 
-                    case FileType::TermMetaBank:
-                        dict->loadTermMetaBank(obj);
-                        break;
+                case FileType::TermMetaBank:
+                    dict->_termMetaBanks.emplace_back(entry.getName(), dict->_format,
+                                                      std::move(vec));
+                    break;
 
-                    case FileType::KanjiBank:
-                        dict->loadKanjiBank(obj);
-                        break;
+                case FileType::KanjiBank:
+                    dict->_kanjiBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    break;
 
-                    case FileType::KanjiMetaBank:
-                        dict->loadKanjiMetaBank(obj);
-                        break;
+                case FileType::KanjiMetaBank:
+                    dict->_kanjiMetaBanks.emplace_back(entry.getName(), dict->_format,
+                                                       std::move(vec));
+                    break;
 
-                    case FileType::TagBank:
-                        dict->loadTagBank(obj);
-                        break;
+                case FileType::TagBank:
+                    dict->_tagBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    break;
 
-                    default:
-                        break;
-                }
-            } catch (const nlohmann::json::exception& e) {
-                throw DictionaryError{"Invalid data in {}: {}", entry.getName(), e.what()};
-            } catch (const DictionaryError& e) {
-                throw DictionaryError{"{}: {}", entry.getName(), e.what()};
+                default:
+                    break;
             }
         };
 
@@ -300,12 +268,12 @@ namespace yomu {
         for (auto& entry : entries) {
             auto name = entry.getName();
 
-            auto type = isBankFile(name, Term::FileMatch)        ? FileType::TermBank
-                        : isBankFile(name, TermMeta::FileMatch)  ? FileType::TermMetaBank
-                        : isBankFile(name, Kanji::FileMatch)     ? FileType::KanjiBank
-                        : isBankFile(name, KanjiMeta::FileMatch) ? FileType::KanjiMetaBank
-                        : isBankFile(name, Tag::FileMatch)       ? FileType::TagBank
-                                                                 : FileType::Unknown;
+            auto type = isBankFile(name, Term::FileMatch)      ? FileType::TermBank
+                      : isBankFile(name, TermMeta::FileMatch)  ? FileType::TermMetaBank
+                      : isBankFile(name, Kanji::FileMatch)     ? FileType::KanjiBank
+                      : isBankFile(name, KanjiMeta::FileMatch) ? FileType::KanjiMetaBank
+                      : isBankFile(name, Tag::FileMatch)       ? FileType::TagBank
+                                                               : FileType::Unknown;
 
             if (type == FileType::Unknown) {
                 continue;

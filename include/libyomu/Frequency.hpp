@@ -16,13 +16,13 @@ namespace yomu {
         Frequency() = default;
 
         [[nodiscard]]
-        inline double value() const
+        double value() const
         {
             return _value;
         }
 
         [[nodiscard]]
-        inline const std::optional<std::string>& displayValue() const
+        const std::optional<std::string>& displayValue() const
         {
             return _displayValue;
         }

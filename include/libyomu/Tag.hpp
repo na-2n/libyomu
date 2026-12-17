@@ -19,33 +19,34 @@ namespace yomu {
         Tag() = default;
 
         static constexpr std::string_view FileMatch = "tag_bank_";
+        static constexpr std::string_view BankName = "Tag bank";
 
         [[nodiscard]]
-        inline const std::string& name() const
+        const std::string& name() const
         {
             return _name;
         }
 
         [[nodiscard]]
-        inline const std::string& category() const
+        const std::string& category() const
         {
             return _category;
         }
 
         [[nodiscard]]
-        inline std::int64_t order() const
+        std::int64_t order() const
         {
             return _order;
         }
 
         [[nodiscard]]
-        inline const std::string& notes() const
+        const std::string& notes() const
         {
             return _notes;
         }
 
         [[nodiscard]]
-        inline std::int64_t score() const
+        std::int64_t score() const
         {
             return _score;
         }

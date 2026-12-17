@@ -12,7 +12,7 @@
 
 namespace yomu {
     namespace {
-        inline bool isDigit(char c)
+        bool isDigit(char c)
         {
             return c >= '0' && c <= '9';
         }

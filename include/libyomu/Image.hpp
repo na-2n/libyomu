@@ -50,63 +50,63 @@ namespace yomu {
 
     public:
         [[nodiscard]]
-        inline const std::string& path() const
+        const std::string& path() const
         {
             return _path;
         }
 
         // Preferred display size
         [[nodiscard]]
-        inline const std::optional<double>& width() const
+        const std::optional<double>& width() const
         {
             return _width;
         }
 
         [[nodiscard]]
-        inline const std::optional<double>& height() const
+        const std::optional<double>& height() const
         {
             return _height;
         }
 
         // Hover text
         [[nodiscard]]
-        inline const std::optional<std::string>& title() const
+        const std::optional<std::string>& title() const
         {
             return _title;
         }
 
         [[nodiscard]]
-        inline const std::optional<std::string>& alt() const
+        const std::optional<std::string>& alt() const
         {
             return _alt;
         }
 
         [[nodiscard]]
-        inline RenderingType rendering() const
+        RenderingType rendering() const
         {
             return _rendering;
         }
 
         [[nodiscard]]
-        inline AppearanceType appearance() const
+        AppearanceType appearance() const
         {
             return _appearance;
         }
 
         [[nodiscard]]
-        inline bool collapsed() const
+        bool collapsed() const
         {
             return _collapsed;
         }
 
         [[nodiscard]]
-        inline bool collapsible() const
+        bool collapsible() const
         {
             return _collapsible;
         }
 
         [[nodiscard]]
-        inline bool showBackground() const
+        bool showBackground() const
         {
             return _showBackground;
         }

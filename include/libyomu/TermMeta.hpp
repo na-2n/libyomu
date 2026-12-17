@@ -48,13 +48,13 @@ namespace yomu {
 
         // Empty when the frequency applies to every reading of the expression
         [[nodiscard]]
-        inline const std::optional<std::string>& reading() const
+        const std::optional<std::string>& reading() const
         {
             return _reading;
         }
 
         [[nodiscard]]
-        inline const Frequency& frequency() const
+        const Frequency& frequency() const
         {
             return _frequency;
         }
@@ -84,13 +84,13 @@ namespace yomu {
             Pitch() = default;
 
             [[nodiscard]]
-            inline const std::variant<std::int64_t, std::string>& position() const
+            const std::variant<std::int64_t, std::string>& position() const
             {
                 return _position;
             }
 
             [[nodiscard]]
-            inline std::optional<std::int64_t> downstep() const
+            std::optional<std::int64_t> downstep() const
             {
                 if (const auto* pos = std::get_if<std::int64_t>(&_position)) {
                     return *pos;
@@ -99,7 +99,7 @@ namespace yomu {
             }
 
             [[nodiscard]]
-            inline std::optional<std::string> pattern() const
+            std::optional<std::string> pattern() const
             {
                 if (const auto* pos = std::get_if<std::string>(&_position)) {
                     return *pos;
@@ -108,19 +108,19 @@ namespace yomu {
             }
 
             [[nodiscard]]
-            inline const std::vector<std::int64_t>& nasalPositions() const
+            const std::vector<std::int64_t>& nasalPositions() const
             {
                 return _nasal;
             }
 
             [[nodiscard]]
-            inline const std::vector<std::int64_t>& devoicePositions() const
+            const std::vector<std::int64_t>& devoicePositions() const
             {
                 return _devoice;
             }
 
             [[nodiscard]]
-            inline const std::vector<std::string>& tags() const
+            const std::vector<std::string>& tags() const
             {
                 return _tags;
             }
@@ -134,13 +134,13 @@ namespace yomu {
         PitchTermMeta() = default;
 
         [[nodiscard]]
-        inline const std::string& reading() const
+        const std::string& reading() const
         {
             return _reading;
         }
 
         [[nodiscard]]
-        inline const std::vector<Pitch>& pitches() const
+        const std::vector<Pitch>& pitches() const
         {
             return _pitches;
         }
@@ -169,13 +169,13 @@ namespace yomu {
         IpaTermMeta() = default;
 
         [[nodiscard]]
-        inline const std::string& reading() const
+        const std::string& reading() const
         {
             return _reading;
         }
 
         [[nodiscard]]
-        inline const std::vector<Transcription>& transcriptions() const
+        const std::vector<Transcription>& transcriptions() const
         {
             return _transcriptions;
         }
@@ -219,33 +219,34 @@ namespace yomu {
         TermMeta& operator=(TermMeta&&) = default;
 
         static constexpr std::string_view FileMatch = "term_meta_bank_";
+        static constexpr std::string_view BankName = "Term meta bank";
 
         [[nodiscard]]
-        inline const std::string& expression() const
+        const std::string& expression() const
         {
             return _expression;
         }
 
         [[nodiscard]]
-        inline TermMetaType type() const noexcept
+        TermMetaType type() const noexcept
         {
             return _type;
         }
 
         [[nodiscard]]
-        inline FreqTermMeta* frequency() const noexcept
+        FreqTermMeta* frequency() const noexcept
         {
             return dynamic_cast<FreqTermMeta*>(_item.get());
         }
 
         [[nodiscard]]
-        inline PitchTermMeta* pitch() const noexcept
+        PitchTermMeta* pitch() const noexcept
         {
             return dynamic_cast<PitchTermMeta*>(_item.get());
         }
 
         [[nodiscard]]
-        inline IpaTermMeta* ipa() const noexcept
+        IpaTermMeta* ipa() const noexcept
         {
             return dynamic_cast<IpaTermMeta*>(_item.get());
         }

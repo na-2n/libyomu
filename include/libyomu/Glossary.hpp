@@ -49,7 +49,7 @@ namespace yomu {
         {}
 
         [[nodiscard]]
-        inline const std::string& text() const
+        const std::string& text() const
         {
             return _text;
         }
@@ -77,7 +77,7 @@ namespace yomu {
         {}
 
         [[nodiscard]]
-        inline const std::optional<std::string>& description() const
+        const std::optional<std::string>& description() const
         {
             return _description;
         }
@@ -100,7 +100,7 @@ namespace yomu {
 
         // Root content nodes, nested arrays are flattened
         [[nodiscard]]
-        inline const std::vector<ContentNode>& content() const
+        const std::vector<ContentNode>& content() const
         {
             return _content;
         }
@@ -124,14 +124,14 @@ namespace yomu {
         DeinflectionGlossary() = default;
 
         [[nodiscard]]
-        inline const std::string& uninflected() const
+        const std::string& uninflected() const
         {
             return _uninflected;
         }
 
         // Chain of inflection rules leading from the uninflected term to this one
         [[nodiscard]]
-        inline const std::vector<std::string>& rules() const
+        const std::vector<std::string>& rules() const
         {
             return _rules;
         }
@@ -175,31 +175,31 @@ namespace yomu {
         Glossary& operator=(Glossary&&) = default;
 
         [[nodiscard]]
-        inline GlossaryType type() const noexcept
+        GlossaryType type() const noexcept
         {
             return _type;
         }
 
         [[nodiscard]]
-        inline ImageGlossary* image() const noexcept
+        ImageGlossary* image() const noexcept
         {
             return dynamic_cast<ImageGlossary*>(_item.get());
         }
 
         [[nodiscard]]
-        inline TextGlossary* text() const noexcept
+        TextGlossary* text() const noexcept
         {
             return dynamic_cast<TextGlossary*>(_item.get());
         }
 
         [[nodiscard]]
-        inline StructuredGlossary* structured() const noexcept
+        StructuredGlossary* structured() const noexcept
         {
             return dynamic_cast<StructuredGlossary*>(_item.get());
         }
 
         [[nodiscard]]
-        inline DeinflectionGlossary* deinflection() const noexcept
+        DeinflectionGlossary* deinflection() const noexcept
         {
             return dynamic_cast<DeinflectionGlossary*>(_item.get());
         }

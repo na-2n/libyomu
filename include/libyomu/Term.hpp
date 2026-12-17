@@ -25,15 +25,16 @@ namespace yomu {
         Term() = default;
 
         static constexpr std::string_view FileMatch = "term_bank_";
+        static constexpr std::string_view BankName = "Term bank";
 
         [[nodiscard]]
-        inline const std::string& expression() const
+        const std::string& expression() const
         {
             return _expression;
         }
 
         [[nodiscard]]
-        inline const std::string& reading() const
+        const std::string& reading() const
         {
             return _reading;
         }
@@ -51,7 +52,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline std::int64_t score() const
+        std::int64_t score() const
         {
             return _score;
         }
@@ -63,7 +64,7 @@ namespace yomu {
         }
 
         [[nodiscard]]
-        inline std::int64_t sequenceNum() const
+        std::int64_t sequenceNum() const
         {
             return _sequenceNum;
         }
