@@ -5,6 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include <type_traits>
+#include <utility>
 
 namespace yomu {
     namespace {
@@ -32,7 +33,8 @@ namespace yomu {
         }
 
         try {
-            auto arr = nlohmann::json::parse(_data);
+            auto arr = nlohmann::json::parse(
+                _data.get(), _data.get() + _dataSize); // NOLINT(*-pointer-arithmetic)
             if (!arr.is_array()) {
                 throw DictionaryError{"{} must be an array, got {}", T::BankName, arr.type_name()};
             }
@@ -55,15 +57,18 @@ namespace yomu {
             throw DictionaryError{"{}: {}", _name, e.what()};
         }
 
-        std::vector<char>{}.swap(_data);
+        _data = nullptr; // deallocate
         _loaded = true;
     }
 
     template<typename T>
     void DictionaryBank<T>::invalidate()
     {
-        std::vector<char>{}.swap(_data);
+        // frees up vector members
         std::vector<T>{}.swap(_items);
+
+        _data = nullptr; // deallocate
+
         _loaded = false;
         _invalidated = true;
     }

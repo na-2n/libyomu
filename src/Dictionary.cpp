@@ -216,38 +216,40 @@ namespace yomu {
 
             LOG_DBG("Loading file: {}", entry.getName());
 
-            auto vec = std::vector<char>{
-                data.get(), data.get() + entry.getSize()}; // NOLINT(*-pointer-arithmetic)
-
             switch (type) {
                 case FileType::Index:
                     try {
-                        dict->loadMetadata(nlohmann::json::parse(vec));
+                        dict->loadMetadata(nlohmann::json::parse(
+                            data.get(),
+                            data.get() + entry.getSize())); // NOLINT(*-pointer-arithmetic)
                     } catch (const nlohmann::json::exception& e) {
                         throw DictionaryError{"Invalid data in {}: {}", entry.getName(), e.what()};
                     }
                     break;
 
                 case FileType::TermBank:
-                    dict->_termBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    dict->_termBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
+                                                  entry.getSize());
                     break;
 
                 case FileType::TermMetaBank:
                     dict->_termMetaBanks.emplace_back(entry.getName(), dict->_format,
-                                                      std::move(vec));
+                                                      std::move(data), entry.getSize());
                     break;
 
                 case FileType::KanjiBank:
-                    dict->_kanjiBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    dict->_kanjiBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
+                                                   entry.getSize());
                     break;
 
                 case FileType::KanjiMetaBank:
                     dict->_kanjiMetaBanks.emplace_back(entry.getName(), dict->_format,
-                                                       std::move(vec));
+                                                       std::move(data), entry.getSize());
                     break;
 
                 case FileType::TagBank:
-                    dict->_tagBanks.emplace_back(entry.getName(), dict->_format, std::move(vec));
+                    dict->_tagBanks.emplace_back(entry.getName(), dict->_format, std::move(data),
+                                                 entry.getSize());
                     break;
 
                 default:
