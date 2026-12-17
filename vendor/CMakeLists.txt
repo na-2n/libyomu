@@ -56,3 +56,17 @@ set(_libzip_pkgcfg "${libzip_BINARY_DIR}/libzip.pc" CACHE FILEPATH "" FORCE)
 
 #set(LIBZIPPP_CMAKE_CONFIG_MODE ON)
 add_subdirectory(libzippp)
+
+# libzippp uses std::basic_string<libzippp_uint8>, which libc++ deprecates. Treat its headers as
+# system headers so the warning stays out of code that includes them, and silence it when
+# building libzippp itself, along with the Clang-only nullability annotations in libzip's zip.h.
+get_target_property(_libzippp_includes libzippp INTERFACE_INCLUDE_DIRECTORIES)
+set_target_properties(libzippp PROPERTIES
+    INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_libzippp_includes}"
+)
+unset(_libzippp_includes)
+
+target_compile_options(libzippp PRIVATE
+    $<$<CXX_COMPILER_ID:Clang,AppleClang,GNU>:-Wno-deprecated-declarations>
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-nullability-extension>
+)
